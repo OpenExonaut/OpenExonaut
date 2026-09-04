@@ -7,17 +7,17 @@
   "license": "AGPL-3.0-or-later",
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "body-parser": "^2.2.2",
+    "body-parser": "^2.3.0",
     "cors": "^2.8.6",
-    "ejs": "^5.0.2",
-    "express": "^4.22.1",
-    "mongodb": "^7.1.1",
-    "nodemailer": "^8.0.5"
+    "ejs": "^6.0.1",
+    "express": "^5.2.1",
+    "mongodb": "^7.6.0",
+    "nodemailer": "^9.1.1"
   },
   "devDependencies": {
-    "extract-zip": "^2.0.1",
+    "adm-zip": "^0.6.0",
     "node-downloader-helper": "^2.1.11",
-    "prettier": "^3.8.3"
+    "prettier": "^3.9.6"
   },
   "scripts": {
     "check": "prettier --check .",

@@ -5,7 +5,7 @@
  */
 
 const { DownloaderHelper } = require('node-downloader-helper');
-const extract = require('extract-zip');
+const AdmZip = require('adm-zip');
 const fs = require('fs');
 const path = require('path');
 
@@ -16,15 +16,15 @@ const dl = new DownloaderHelper(url, './static/');
 dl.on('end', () => {
   console.log('Download completed, extracting...');
   try {
-    extract('./static/openexonaut-20250131-assets.zip', {
-      dir: path.resolve('./static/'),
-    }).then(() => {
-      console.log('Extraction completed.');
-      fs.rmSync('./static/openexonaut-20250131-assets.zip');
-      fs.renameSync('./static/exonaut/gamedata.json', './gamedata.json');
-      fs.rmdirSync('./static/exonaut');
-      console.log('Cleaned up.');
-    });
+    new AdmZip('./static/openexonaut-20250131-assets.zip')
+      .extractAllToAsync(path.resolve('./static/'), true)
+      .then(() => {
+        console.log('Extraction completed.');
+        fs.rmSync('./static/openexonaut-20250131-assets.zip');
+        fs.renameSync('./static/exonaut/gamedata.json', './gamedata.json');
+        fs.rmdirSync('./static/exonaut');
+        console.log('Cleaned up.');
+      });
   } catch (err) {
     console.error('Extraction failed: ' + err);
   }
