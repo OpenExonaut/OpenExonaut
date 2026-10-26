@@ -12,7 +12,7 @@
     "ejs": "^6.0.1",
     "express": "^5.2.1",
     "mongodb": "^7.6.0",
-    "nodemailer": "^9.1.1"
+    "nodemailer": "^10.2.1"
   },
   "devDependencies": {
     "adm-zip": "^0.6.0",
@@ -23,5 +23,8 @@
     "check": "prettier --check .",
     "format": "prettier --write .",
     "postinstall": "node scripts/asset-downloader.js"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true
   }
 }
