@@ -3,6 +3,7 @@ config.httpserver = {};
 config.sfs2xserver = {};
 config.sockpol = {};
 config.email = {};
+config.event = "none";
 
 config.httpserver.port = 80;
 config.httpserver.mongouri = 'mongodb://admin:password@127.0.0.1:27017';

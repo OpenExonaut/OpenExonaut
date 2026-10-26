@@ -19,9 +19,13 @@ public final class ExoGameData {
     private static ExoMod[] mods = new ExoMod[0];
     private static ExoSuit[] suits = new ExoSuit[0];
 
+    private static String event = "none";
+
     private ExoGameData() {}
 
     public static void init(JsonNode json, Path worldFolder, float debugGFXScale) {
+        event = json.get("event").asText();
+
         ArrayNode levelData = (ArrayNode) json.get("levels");
         ArrayNode weaponData = (ArrayNode) json.get("weapons");
         ArrayNode modData = (ArrayNode) json.get("mods");
@@ -59,6 +63,10 @@ public final class ExoGameData {
 
     public static ExoSuit getSuit(int id) {
         return suits[id - 1];
+    }
+
+    public static String getEvent() {
+        return event;
     }
 
     public static ExoLevel getLevelFromXP(int startLevel, int xp) {

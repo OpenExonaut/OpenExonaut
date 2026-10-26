@@ -233,35 +233,58 @@ public class ExoGame extends ExoTickable implements Runnable {
                 userSummary.putInt("nFalls", player.getCrashes());
                 userSummary.putInt("nSaves", 0); // UNUSED: does nothing, don't know what it is
 
-                int award = 0;
-                award = ExoProps.getCreditsParticipation(); // participation
-                award += hacks * ExoProps.getCreditsPerHack(); // hacks
+                int awardCredits = 0;
+                awardCredits = ExoProps.getCreditsParticipation(); // participation
+                awardCredits += hacks * ExoProps.getCreditsPerHack(); // hacks
                 if ((teamRoom && ((banzai && banzaiWon) || (!banzai && atlasWon)))
                         || (!teamRoom && hacks == mostHacks)) {
-                    award += ExoProps.getCreditsWin(); // winning
+                    awardCredits += ExoProps.getCreditsWin(); // winning
+                }
+                int awardXP = awardCredits;
+
+                switch (ExoGameData.getEvent()) {
+                    case "halloween":
+                        awardXP +=
+                                player.getGrenadeHacks()
+                                        * ExoProps.getCreditsPerHack(); // net double
+                        awardXP *= 2;
+                        break;
+                    case "holiday":
+                        awardXP +=
+                                player.getGrenadeHacks()
+                                        * ExoProps.getCreditsPerHack()
+                                        * 3; // net quadruple
+                        // adventure time
+                        if (player.getSuit().Show.equals("4")) {
+                            awardXP *= 4;
+                        }
+                        break;
                 }
 
-                // TODO: event award modifiers
+                awardXP *= ExoProps.getTotalXPMultiplier();
+                awardCredits *= ExoProps.getTotalCreditsMultiplier();
 
                 if (!tegID.equals("")) {
                     ExoPlayerDBUpdateOutput playerDBUpdate =
                             ExoDB.endOfMatchPlayerUpdate(
                                     tegID,
                                     new ExoPlayerDBUpdateInput(
-                                            award, user.getVariable("suitId").getIntValue()));
+                                            awardCredits,
+                                            awardXP,
+                                            user.getVariable("suitId").getIntValue()));
 
                     userSummary.putInt("level", playerDBUpdate.level);
                     userSummary.putInt("totalXP", playerDBUpdate.xp);
                     userSummary.putInt("totalCred", playerDBUpdate.credits);
-                    userSummary.putInt("battleXP", award);
-                    userSummary.putInt("battleCred", award);
+                    userSummary.putInt("battleXP", awardXP);
+                    userSummary.putInt("battleCred", awardCredits);
                     // TODO "Missions": fed into updateCompletedMissions
                     userSummary.putSFSObject("Missions", new SFSObject());
                 } else {
                     userSummary.putInt("level", 1);
                     userSummary.putInt("totalXP", 0);
                     userSummary.putInt("totalCred", 0);
-                    userSummary.putInt("battleXP", award); // seen in videos as being non-zero
+                    userSummary.putInt("battleXP", awardXP); // seen in videos as being non-zero
                     userSummary.putInt("battleCred", 0);
                     userSummary.putSFSObject("Missions", new SFSObject());
                 }

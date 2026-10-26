@@ -74,21 +74,21 @@ public final class ExoDB {
                 userCollection.findOneAndUpdate(
                         Filters.eq("user.TEGid", tegid),
                         Updates.combine(
-                                Updates.inc(
-                                        "player.XP", input.award * ExoProps.getTotalXPMultiplier()),
-                                Updates.inc(
-                                        "player.Credits",
-                                        input.award * ExoProps.getTotalCreditsMultiplier()),
-                                Updates.set("player.LastSuit", input.suit)),
+                                Updates.inc("player.XP", input.awardXP),
+                                Updates.inc("player.Credits", input.awardCredits)),
                         new FindOneAndUpdateOptions()
                                 .projection(
                                         Projections.include(
-                                                "player.Level", "player.XP", "player.Credits"))
+                                                "player.Level",
+                                                "player.XP",
+                                                "player.Credits",
+                                                "inventory"))
                                 .returnDocument(ReturnDocument.AFTER));
         if (firstPass != null) {
             int level = firstPass.getEmbedded(List.of("player", "Level"), Integer.class);
             int xp = firstPass.getEmbedded(List.of("player", "XP"), Integer.class);
             int credits = firstPass.getEmbedded(List.of("player", "Credits"), Integer.class);
+            List<String> suits = firstPass.getList("inventory", String.class);
 
             ExoLevel calculatedLevel = ExoGameData.getLevelFromXP(level, xp);
 
@@ -100,6 +100,12 @@ public final class ExoDB {
                         Updates.combine(
                                 Updates.set("player.Level", level),
                                 Updates.set("player.Rank", calculatedLevel.Rank)));
+            }
+
+            if (suits.contains(String.valueOf(input.suit))) {
+                userCollection.updateOne(
+                        Filters.eq("user.TEGid", tegid),
+                        Updates.combine(Updates.set("player.LastSuit", input.suit)));
             }
 
             return new ExoPlayerDBUpdateOutput(level, xp, credits);
@@ -115,11 +121,13 @@ public final class ExoDB {
     }
 
     public static class ExoPlayerDBUpdateInput {
-        public final int award;
+        public final int awardCredits;
+        public final int awardXP;
         public final int suit;
 
-        public ExoPlayerDBUpdateInput(int award, int suit) {
-            this.award = award;
+        public ExoPlayerDBUpdateInput(int awardCredits, int awardXP, int suit) {
+            this.awardCredits = awardCredits;
+            this.awardXP = awardXP;
             this.suit = suit;
         }
     }

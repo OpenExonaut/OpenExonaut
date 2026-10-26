@@ -51,3 +51,6 @@ lib/*
 # Config files
 config.properties
 config.js
+
+# OS debris
+.DS_Store

@@ -13,6 +13,7 @@ import xyz.openexonaut.extension.exolib.resources.*;
 public class ExoSuit {
     public final String Name;
     public final ExoMod WeaponMod;
+    public final String Show;
     public final float Health;
     public final float Regen_Speed;
     public final float Regen_Delay;
@@ -23,6 +24,7 @@ public class ExoSuit {
     public ExoSuit(JsonNode node) {
         this.Name = node.get("Name").asText();
         this.WeaponMod = ExoGameData.getMod(node.get("WeaponMod").asInt());
+        this.Show = node.get("Show").asText();
         this.Health = (float) node.get("Health").asDouble();
         this.Regen_Speed = (float) node.get("Regen_Speed").asDouble();
         this.Regen_Delay = (float) node.get("Regen_Delay").asDouble();

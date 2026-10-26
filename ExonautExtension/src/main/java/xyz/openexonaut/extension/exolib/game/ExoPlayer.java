@@ -44,6 +44,8 @@ public class ExoPlayer extends ExoTickable {
     private int hacksDamageBoost;
     private int hacksArmorBoost;
 
+    private int hacksGrenades;
+
     private ExoBody activeBody = null;
     private ExoBody standingBody = null;
     private ExoBody crouchingBody = null;
@@ -67,6 +69,7 @@ public class ExoPlayer extends ExoTickable {
         hacksSpeed = 0;
         hacksDamageBoost = 0;
         hacksArmorBoost = 0;
+        hacksGrenades = 0;
     }
 
     public void rejoin(ExoPlayer oldPlayer) {
@@ -77,6 +80,7 @@ public class ExoPlayer extends ExoTickable {
         hacksSpeed = oldPlayer.hacksSpeed;
         hacksDamageBoost = oldPlayer.hacksDamageBoost;
         hacksArmorBoost = oldPlayer.hacksArmorBoost;
+        hacksGrenades = oldPlayer.hacksGrenades;
 
         setVariables(List.of(new SFSUserVariable("hacks", hacks)));
         prime();
@@ -144,6 +148,10 @@ public class ExoPlayer extends ExoTickable {
 
     public int getCrashes() {
         return crashes;
+    }
+
+    public int getGrenadeHacks() {
+        return hacksGrenades;
     }
 
     public void setSuit(ExoSuit suit) {
@@ -326,7 +334,7 @@ public class ExoPlayer extends ExoTickable {
                             user.getPlayerId(room) - 1));
 
             crashes++;
-            sender.addHack(damageModifierAttackOnly, room);
+            sender.addHack(damageModifierAttackOnly, room, weaponId);
             health = suit.Health;
             crashTimer = 5f;
 
@@ -369,7 +377,7 @@ public class ExoPlayer extends ExoTickable {
         return responseVal;
     }
 
-    public void addHack(float damageModifier, Room room) {
+    public void addHack(float damageModifier, Room room, int weaponId) {
         hacks++;
         setVariables(List.of(new SFSUserVariable("hacks", hacks)));
         room.getExtension()
@@ -393,6 +401,10 @@ public class ExoPlayer extends ExoTickable {
         if (boost == ExoPickupEnum.boost_armor.id
                 || teamBoost == ExoPickupEnum.boost_team_armor.id) {
             hacksArmorBoost++;
+        }
+
+        if (weaponId == 6 || weaponId == 9) {
+            hacksGrenades++;
         }
     }
 

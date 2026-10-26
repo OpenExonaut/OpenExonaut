@@ -8,6 +8,35 @@ const bcrypt = require('bcrypt');
 const dbOp = require('./db-operations.js');
 const crypto = require('crypto');
 
+const halloweenTempSuits = function (inventory, faction) {
+  const suit = faction === '1' ? '4' : '38';
+  if (!inventory.includes(suit)) inventory.push(suit);
+  return inventory;
+};
+
+const holidayTempSuits = function (inventory, faction, gameData) {
+  // adventure time
+  // TODO: precalculate these arrays!
+  const suits = gameData.suits.filter(
+    (suit) => suit.Show === '4' && suit.Faction === faction
+  );
+  for (var i in suits) {
+    if (!inventory.includes(suits[i].ID)) inventory.push(suits[i].ID);
+  }
+  return inventory;
+};
+
+const eventTempSuits = function (inventory, faction, gameData, event) {
+  switch (event) {
+    case 'halloween':
+      return halloweenTempSuits(inventory, faction);
+    case 'holiday':
+      return holidayTempSuits(inventory, faction, gameData);
+    default:
+      return inventory;
+  }
+};
+
 module.exports = {
   handleRegister: function (username, password, names, forgot, collection) {
     return new Promise(function (resolve, reject) {
@@ -313,7 +342,7 @@ module.exports = {
     });
   },
 
-  handleLogin: function (TEGid, authid, collection) {
+  handleLogin: function (TEGid, authid, collection, event) {
     // /exonaut/ExonautPlayerAuthenticate PROVIDES TEGid, authid RETURNS a lot
     return new Promise(function (resolve, reject) {
       collection
@@ -347,7 +376,11 @@ module.exports = {
                   SessionID: `${u.session.token}`,
                   LastSuit: `${u.player.LastSuit}`,
                 },
-                suitsOwned: u.inventory,
+                suitsOwned: eventTempSuits(
+                  u.inventory,
+                  u.player.Faction,
+                  event
+                ),
                 missionsCompleted: [], // TODO
                 missionsProgress: [], // TODO
               });
@@ -368,7 +401,8 @@ module.exports = {
     suitToEquip,
     faction,
     collection,
-    gameData
+    gameData,
+    event
   ) {
     // /exonaut/ExonautPlayerInstall PROVIDES TEGid, login, dname, suit, faction RETURNS a lot
     return new Promise(function (resolve, reject) {
@@ -399,7 +433,11 @@ module.exports = {
                   resolve({
                     status: 'new',
                     id: `${Number('0x' + u.session.token.split('-')[0].slice(0, -1))}`,
-                    suitsOwned: u.inventory,
+                    suitsOwned: eventTempSuits(
+                      u.inventory,
+                      u.player.Faction,
+                      event
+                    ),
                     missionsCompleted: [], // TODO
                     missionsProgress: [], // TODO
                   });

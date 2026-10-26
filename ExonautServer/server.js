@@ -72,7 +72,8 @@ try {
   process.exit(1);
 }
 
-patch.patchGameData(gameData);
+patch.patchGameData(gameData, config.event);
+gameData.event = config.event;
 
 const { MongoClient, ServerApiVersion } = require('mongodb');
 MongoClient.connect(config.httpserver.mongouri, {
@@ -91,8 +92,6 @@ MongoClient.connect(config.httpserver.mongouri, {
       console.warn(
         "Please run 'npm run postinstall' to automatically download and extract them."
       );
-    } else {
-      ensureConfFile('event.txt', 'static/events');
     }
 
     app.set('view engine', 'ejs');
@@ -407,7 +406,12 @@ MongoClient.connect(config.httpserver.mongouri, {
 
     app.post('/exonaut/ExonautPlayerAuthenticate', (req, res) => {
       postRequest
-        .handleLogin(req.body.TEGid, req.body.authid, playerCollection)
+        .handleLogin(
+          req.body.TEGid,
+          req.body.authid,
+          playerCollection,
+          config.event
+        )
         .then((data) => {
           res.json(data);
         })
@@ -439,7 +443,8 @@ MongoClient.connect(config.httpserver.mongouri, {
           req.body.suit,
           req.body.faction,
           playerCollection,
-          gameData
+          gameData,
+          config.event
         )
         .then((data) => {
           res.json(data);
