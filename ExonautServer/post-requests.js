@@ -18,7 +18,10 @@ const holidayTempSuits = function (inventory, faction, gameData) {
   // adventure time
   // TODO: precalculate these arrays!
   const suits = gameData.suits.filter(
-    (suit) => suit.Show === '4' && suit.Faction === faction
+    (suit) =>
+      suit.Show === '4' &&
+      suit.Faction === faction &&
+      !suit.Name.includes('Elite ')
   );
   for (var i in suits) {
     if (!inventory.includes(suits[i].ID)) inventory.push(suits[i].ID);
