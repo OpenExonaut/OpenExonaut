@@ -427,4 +427,15 @@ public class ExoPlayer extends ExoTickable {
     public boolean isSmall() {
         return (getMoveState() & ExoStateEnum.smallMask) != 0;
     }
+
+    public float getDamageModifier() {
+        float modifier = 1f;
+        if (getBoost() == ExoPickupEnum.boost_damage.id) {
+            modifier += ExoProps.getBoostDamageMod();
+        }
+        if (getTeamBoost() == ExoPickupEnum.boost_team_damage.id) {
+            modifier += ExoProps.getBoostTeamDamageMod();
+        }
+        return modifier;
+    }
 }

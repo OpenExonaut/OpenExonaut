@@ -6,8 +6,6 @@
 
 package xyz.openexonaut.extension.exolib.game;
 
-import xyz.openexonaut.extension.exolib.utils.*;
-
 public class ExoGrenade {
     public final int num;
     public final ExoPlayer player;
@@ -18,6 +16,6 @@ public class ExoGrenade {
         this.num = num;
         this.player = player;
         this.weaponId = weaponId;
-        this.damageModifier = ExoDamageUtils.getDamageModifier(player);
+        this.damageModifier = player.getDamageModifier();
     }
 }

@@ -10,7 +10,6 @@ import java.awt.*;
 
 import xyz.openexonaut.extension.exolib.geo.*;
 import xyz.openexonaut.extension.exolib.map.*;
-import xyz.openexonaut.extension.exolib.utils.*;
 
 public class ExoBullet extends ExoTickable {
     public final int num;
@@ -52,7 +51,7 @@ public class ExoBullet extends ExoTickable {
         this.dist = 0f;
 
         this.damage = damage;
-        this.damageModifier = ExoDamageUtils.getDamageModifier(player);
+        this.damageModifier = player.getDamageModifier();
     }
 
     // sniper hitscan
@@ -72,7 +71,7 @@ public class ExoBullet extends ExoTickable {
         this.dist = 0f;
 
         this.damage = damage;
-        this.damageModifier = ExoDamageUtils.getDamageModifier(player);
+        this.damageModifier = player.getDamageModifier();
     }
 
     public float getX() {
