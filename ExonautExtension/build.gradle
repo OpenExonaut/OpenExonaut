@@ -191,7 +191,7 @@ tasks.jar.configure {
     onlyIf { false }
 }
 tasks.war.configure {
-    dependsOn servletWar
+    dependsOn allJars
     onlyIf { false }
 }
 
